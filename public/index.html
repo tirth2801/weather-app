@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather App</title>
+    <meta name="description" content="Check current weather conditions for any city." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%85%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <div class="card">
+        <h1 class="title">Weather</h1>
+
+        <form id="weatherForm" class="search" autocomplete="off">
+          <label for="cityInput" class="visually-hidden">City name</label>
+          <input id="cityInput" type="text" name="cityName" placeholder="Search for a city&hellip;" />
+          <button type="submit" aria-label="Search">Search</button>
+        </form>
+
+        <button id="locationBtn" type="button" class="location-btn">
+          Use my location
+        </button>
+
+        <div id="unitToggle" class="unit-toggle" hidden>
+          <button type="button" data-unit="metric" class="active">&deg;C</button>
+          <button type="button" data-unit="imperial">&deg;F</button>
+        </div>
+
+        <div id="loading" class="loading" hidden>
+          <div class="spinner"></div>
+        </div>
+
+        <div id="error" class="error" hidden role="alert"></div>
+
+        <section id="result" class="result" hidden>
+          <div class="result-header">
+            <h2 id="resultCity"></h2>
+            <img id="resultIcon" alt="" width="72" height="72" />
+          </div>
+          <p id="resultTemp" class="temp"></p>
+          <p id="resultDescription" class="description"></p>
+          <div class="details">
+            <div><span>Feels like</span><strong id="resultFeelsLike"></strong></div>
+            <div><span>Humidity</span><strong id="resultHumidity"></strong></div>
+            <div><span>Wind</span><strong id="resultWind"></strong></div>
+          </div>
+        </section>
+      </div>
+
+      <p class="attribution">Weather data from OpenWeatherMap</p>
+    </main>
+
+    <script src="/script.js" defer></script>
+  </body>
+</html>

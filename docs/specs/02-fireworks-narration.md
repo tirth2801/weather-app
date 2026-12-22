@@ -37,7 +37,7 @@ These carry over from Spec 01 and must survive this phase intact:
 
 1. **The weather app must work with Python entirely uninstalled**, and now also: **with `FIREWORKS_API_KEY` unset.** Both degradations are independent and both must be silent.
 2. **CSP stays untouched.** The Fireworks call is server-side only. **Explicitly do not add `api.fireworks.ai` to `connectSrc`** — if you feel the need to, the API key has moved to the client, which is the bug. The CSP surviving both phases unchanged is a signal the architecture is right.
-3. **No `innerHTML`.** The narrative is set with `textContent`, so a model that emits HTML or markdown renders as literal text. The CSP is a second line of defence, not the first.
+3. **No `innerHTML` for model output.** The narrative is set with `textContent`, so a model that emits HTML or markdown renders as literal text. The CSP is a second line of defence, not the first.
 4. **The API key never leaves the Python process.** Express never sees it, the browser never sees it.
 
 ---

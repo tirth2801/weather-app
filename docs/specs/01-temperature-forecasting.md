@@ -28,12 +28,12 @@ Work through the checkpoints in order. Each leaves the repo in a working state.
 
 Node/Express app, CommonJS, **no Python, no persistence, no tests, no build step**.
 
-- **`app.js`** (104 lines) — helmet with a strict CSP (`defaultSrc`/`scriptSrc`/`connectSrc` all `'self'`; `imgSrc` also allows `https://openweathermap.org`), `express.static("public")`, and one route: `GET /api/weather` with a rate limiter (15min/60). Accepts `?city=` or `?lat=&lon=`, calls OpenWeatherMap with global `fetch`, hardcoded `units: "metric"`. Calls `app.listen()` at module scope and `process.exit(1)` at import time if `OPENWEATHER_API_KEY` is missing.
+- **`app.js`** (103 lines) — helmet with a strict CSP (`defaultSrc`/`scriptSrc`/`styleSrc`/`connectSrc` all `'self'`; `imgSrc` is `'self'` plus `data:`), `express.static("public")`, and one route: `GET /api/weather` with a rate limiter (15min/60). Accepts `?city=` or `?lat=&lon=`, calls OpenWeatherMap with global `fetch`, hardcoded `units: "metric"`. Calls `app.listen()` at module scope and `process.exit(1)` at import time if `OPENWEATHER_API_KEY` is missing.
   - Success JSON: `{city, country, temp, feelsLike, humidity, windSpeed, description, icon}` — temp/feelsLike are **Celsius integers**, windSpeed **m/s**.
   - Errors uniformly `{error: "..."}` at 400/404/502/429.
 - **`public/index.html`** — static, no templating. `#result` contains `#resultCity`, `#resultIcon`, `#resultTemp`, `#resultDescription`, and a `.details` grid.
-- **`public/script.js`** — plain script, no modules. State is exactly `let lastWeather = null` (always metric) and `let unit = "metric"`. Renders by mutating `textContent` on pre-existing nodes — **no `innerHTML` anywhere**. `render()` takes no args and reads module state. The unit toggle re-renders without refetching. No `AbortController`, no request dedup.
-- **`public/style.css`** — hand-written, no variables. Glassmorphic card, accent `#6c5ce7`, `fadeIn` + `spin` keyframes, one media query at 420px.
+- **`public/script.js`** — plain script, no modules. State is exactly `let lastWeather = null` (always metric) and `let unit = "metric"`. Renders by mutating `textContent` on pre-existing nodes. The one `innerHTML` use is `#resultIcon`, which gets inline SVG from a fixed lookup table keyed by the OWM icon code (OWM's own icon PNGs render poorly at night) — never API or user text. `render()` takes no args and reads module state. The unit toggle re-renders without refetching. No `AbortController`, no request dedup.
+- **`public/style.css`** — hand-written. Warm palette defined as CSS custom properties on `:root` (accent `#e4572e`), `fadeIn` + `spin` keyframes, a global `[hidden] { display: none !important; }` override, one media query at 420px.
 - **`package.json`** — CommonJS, no `engines`. `test` is the always-failing stub.
 - **`.gitignore`** — only `node_modules/` and `.env`.
 
@@ -54,7 +54,7 @@ Do not break these. They're the existing architecture's load-bearing decisions:
 
 1. **The weather app must work with Python entirely uninstalled.** The ML layer is an optional enhancement. Re-test this at every checkpoint, not just at the end.
 2. **CSP stays untouched.** All new browser traffic is same-origin. Never add a host to `connectSrc` — if you feel the need to, a secret-bearing call has moved to the client, which is the bug.
-3. **No `innerHTML`, ever.** Nodes are pre-created in `index.html`; JS sets `textContent` only.
+3. **No `innerHTML` for data.** Nodes are pre-created in `index.html`; anything that comes from the API, the user, or a model is set with `textContent`. The only exception is the built-in weather-icon SVG in `script.js`, which comes from a fixed lookup table.
 4. **No build step, no bundler, no ES modules in `public/`.** Plain scripts.
 5. **Metric is canonical** in both state and API. Unit conversion is display-only.
 6. **`weather_ml.features.make_features` is the only place features are built.** Never reimplement it in the API.
@@ -331,7 +331,7 @@ Bump `v1 → v2` on any change to features, data range, or model class. **Never 
     ```
     Thread `id` through to `fetchForecast`.
   - Copy: `#forecastTemp` → `"21°C"`; `#forecastMeta` → `"+1° vs now · ±2° typical error · model t24h_hgb_v1"`. Showing expected error inline reinforces the whole lesson — **a forecast without an uncertainty band is a lie.**
-- [ ] **`public/style.css`** — append `.forecast*` rules reusing existing tokens only (no new colors, no variables — the file has none). Reuse the `fadeIn` keyframe. `.forecast-temp` deliberately smaller than `.temp` so current conditions stay the hero. Extend the existing 420px media query.
+- [ ] **`public/style.css`** — append `.forecast*` rules reusing the existing `:root` custom properties only (no new colors). Reuse the `fadeIn` keyframe. `.forecast-temp` deliberately smaller than `.temp` so current conditions stay the hero. Extend the existing 420px media query.
 - [ ] Node tests: `/api/forecast` returns `{available:false}` when `ML_SERVICE_URL` is unset and on `ECONNREFUSED`; 400 on bad coords.
 
 **Acceptance — Phase A is done:**
@@ -350,7 +350,7 @@ Bump `v1 → v2` on any change to features, data range, or model class. **Never 
   ```
   Calling `.venv/bin/uvicorn` directly avoids needing an activated venv. Over a Makefile: no extra tool, works on Windows, colour-prefixed logs, one Ctrl-C kills both.
 - [ ] `ml/README.md` — setup, how to regenerate data, the ML lifecycle commands.
-- [ ] **Rewrite `CLAUDE.md` from scratch, not patched.** Every architectural claim in the current file is false — it describes `POST /` with `body-parser`, `https.get`, `res.write` HTML concatenation, and a hardcoded key, all removed in commit `1c0aa6b`. The centrepiece is a **"hard constraints"** section (the six rules at the top of this spec).
+- [ ] **Update `CLAUDE.md` for the new architecture** — the `app.js`/`server.js` split, `lib/coords.js`, `/api/forecast`, the `ml/` sidecar, and the new npm scripts. Promote its "Conventions" section to a **"hard constraints"** section covering the six rules at the top of this spec.
 - [ ] Update `README.md` and `.env.example` (add `ML_SERVICE_URL`).
 - [ ] Optional: `.github/workflows/ci.yml` with two jobs (node `npm ci && npm test`; python `uv` + `pytest` with network tests deselected).
 

@@ -2,6 +2,16 @@
 
 A clean, responsive weather lookup app built with Node.js/Express and the OpenWeatherMap API. Search any city, or use your current location, to get live temperature, conditions, humidity, and wind — with a °C/°F toggle.
 
+## Demo
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Searching for London and Mumbai, toggling °C/°F, and an unknown-city error" width="420" />
+</p>
+
+| Celsius | Fahrenheit | Error state |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/result-celsius.png" alt="London weather in Celsius" width="260" /> | <img src="docs/screenshots/result-fahrenheit.png" alt="London weather in Fahrenheit" width="260" /> | <img src="docs/screenshots/error.png" alt="City not found error" width="260" /> |
+
 ## Features
 
 - City search or one-click "use my location" (browser geolocation)
@@ -59,4 +69,7 @@ public/
   index.html        Markup
   style.css         Styling
   script.js         Client-side fetch, rendering, and unit-toggle logic
+docs/
+  screenshots/      README demo GIF and screenshots
+  specs/            Implementation specs for planned features
 ```
